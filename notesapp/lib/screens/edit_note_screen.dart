@@ -1,46 +1,35 @@
-// Edit Note Screen - Modify an existing note
-// Load the note, change what you want, and save!
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:notesapp/blocs/note_bloc.dart';
+import 'package:notesapp/bloc/note_bloc.dart';
+import 'package:notesapp/bloc/note_event.dart';
+import 'package:notesapp/bloc/note_state.dart';
 import 'package:notesapp/models/note_model.dart';
 
 class EditNoteScreen extends StatefulWidget {
-  // The note to edit
   final Note note;
 
-  const EditNoteScreen({
-    super.key,
-    required this.note,
-  });
+  const EditNoteScreen({super.key, required this.note});
 
   @override
   State<EditNoteScreen> createState() => _EditNoteScreenState();
 }
 
 class _EditNoteScreenState extends State<EditNoteScreen> {
-  // These let us read and update the note fields
-  // We use 'late' because we set them in initState()
-  late TextEditingController _titleController;
-  late TextEditingController _bodyController;
-
-  // Shows or hides the loading spinner
-  bool _isLoading = false;
+  late TextEditingController titleController;
+  late TextEditingController bodyController;
+  bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    // Fill the text fields with the note's current data
-    _titleController = TextEditingController(text: widget.note.title);
-    _bodyController = TextEditingController(text: widget.note.body);
+    titleController = TextEditingController(text: widget.note.title);
+    bodyController = TextEditingController(text: widget.note.body);
   }
 
   @override
   void dispose() {
-    // Clean up when leaving - just like with add_note_screen
-    _titleController.dispose();
-    _bodyController.dispose();
+    titleController.dispose();
+    bodyController.dispose();
     super.dispose();
   }
 
@@ -48,158 +37,105 @@ class _EditNoteScreenState extends State<EditNoteScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Edit Note',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-        backgroundColor: const Color(0xFF1976D2),
-        elevation: 0,
+        title: const Text('Edit Note'),
+        backgroundColor: Colors.teal,
       ),
       body: BlocListener<NoteBloc, NoteState>(
-        // Wait for updates from BLoC
-        // When the note is updated, we'll know here
         listener: (context, state) {
           if (state is NoteSuccess) {
-            // Perfect! The note was updated
+            setState(() => isLoading = false);
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Note updated! ✅'),
-                backgroundColor: Colors.green,
-                duration: Duration(seconds: 2),
+                content: Text('Note updated successfully! ✅'),
+                backgroundColor: Colors.teal,
               ),
             );
-            // Go back to see the updated note
             Navigator.pop(context);
           } else if (state is NoteError) {
-            // Something went wrong
+            setState(() => isLoading = false);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Error: ${state.message}'),
+                content: Text(state.message),
                 backgroundColor: Colors.red,
               ),
             );
-            // Turn off spinner
-            setState(() => _isLoading = false);
-          } else if (state is NoteLoading) {
-            // The API is updating... show spinner
-            setState(() => _isLoading = true);
           }
         },
         child: SingleChildScrollView(
-          // Allows scrolling if content overflows
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Title Label
               const Text(
                 'Note Title',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.teal),
               ),
               const SizedBox(height: 8),
-
-              // Title Input Field
               TextField(
-                controller: _titleController,
+                controller: titleController,
                 decoration: InputDecoration(
-                  hintText: 'Enter note title',
-                  hintStyle: TextStyle(color: Colors.grey[400]),
                   filled: true,
-                  fillColor: Colors.grey[100],
+                  fillColor: const Color(0xFFFCFDFD),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none,
+                    borderSide: const BorderSide(color: Colors.teal),
                   ),
-                  contentPadding: const EdgeInsets.all(16),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.teal, width: 2),
+                  ),
                 ),
-                style: const TextStyle(fontSize: 16),
-                // Prevent title from being too long
-                maxLines: 1,
               ),
-              const SizedBox(height: 24),
-
-              // Body Label
+              const SizedBox(height: 20),
               const Text(
                 'Note Content',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.teal),
               ),
               const SizedBox(height: 8),
-
-              // Body Input Field
               TextField(
-                controller: _bodyController,
+                controller: bodyController,
+                maxLines: 6,
                 decoration: InputDecoration(
-                  hintText: 'Enter note content',
-                  hintStyle: TextStyle(color: Colors.grey[400]),
                   filled: true,
-                  fillColor: Colors.grey[100],
+                  fillColor: const Color(0xFFFCFDFD),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none,
+                    borderSide: const BorderSide(color: Colors.teal),
                   ),
-                  contentPadding: const EdgeInsets.all(16),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.teal, width: 2),
+                  ),
                 ),
-                style: const TextStyle(fontSize: 16),
-                // Allow multiple lines for content
-                maxLines: 8,
-                minLines: 6,
               ),
-              const SizedBox(height: 32),
-
-              // Buttons Row - Update and Cancel
+              const SizedBox(height: 30),
               Row(
                 children: [
-                  // Cancel Button - outline style
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _isLoading
-                          ? null
-                          : () {
-                              // Go back without saving
-                              Navigator.pop(context);
-                            },
+                      onPressed: isLoading ? null : () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                        foregroundColor: Colors.teal,
+                        side: const BorderSide(color: Colors.teal),
                       ),
                       child: const Text('Cancel'),
                     ),
                   ),
                   const SizedBox(width: 16),
-
-                  // Update Button - blue background
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _updateNote,
+                      onPressed: isLoading ? null : _updateNote,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1976D2),
+                        backgroundColor: Colors.teal,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
                       ),
-                      child: _isLoading
+                      child: isLoading
                           ? const SizedBox(
-                              height: 20,
-                              width: 20,
+                              height: 18,
+                              width: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
                           : const Text('Update Note'),
@@ -214,40 +150,28 @@ class _EditNoteScreenState extends State<EditNoteScreen> {
     );
   }
 
-  // Method to update the note
   void _updateNote() {
-    // Get values from text controllers
-    final title = _titleController.text.trim();
-    final body = _bodyController.text.trim();
+    final title = titleController.text.trim();
+    final body = bodyController.text.trim();
 
-    // Validate that both fields are not empty
-    if (title.isEmpty) {
+    if (title.isEmpty || body.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a title'),
+          content: Text('Please fill in all fields'),
           backgroundColor: Colors.orange,
         ),
       );
       return;
     }
 
-    if (body.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter note content'),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    setState(() => isLoading = true);
 
-    // Trigger update note event in BLoC
     context.read<NoteBloc>().add(
-      UpdateNoteEvent(
-        id: widget.note.id,
-        title: title,
-        body: body,
-      ),
-    );
+          UpdateNoteEvent(
+            id: widget.note.id,
+            title: title,
+            body: body,
+          ),
+        );
   }
 }
